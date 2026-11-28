@@ -4,6 +4,7 @@ project(AssignmentChecklist VERSION 0.1.0 LANGUAGES C CXX)
 add_executable(AssignmentChecklist 
   src/main.cpp
   src/UI.cpp
+  src/AssignmentQueue.cpp
   src/Assignment.cpp 
   src/Course.cpp)
 
@@ -12,4 +13,3 @@ include_directories(include)
 
 include(CTest)
 enable_testing()
-
