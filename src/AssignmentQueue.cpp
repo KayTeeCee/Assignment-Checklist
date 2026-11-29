@@ -1,6 +1,7 @@
 #include "AssignmentQueue.hpp"
 #include <fstream>
 #include "Assignment.hpp"
+#include <algorithm>
 using std::ofstream;
 using std::ifstream;
 
@@ -12,16 +13,16 @@ AssignmentQueue::AssignmentQueue() {
 void AssignmentQueue::addCourse(const string& inputName)
 {
     //dont add duplicate course names
-    if(findCourse(inputName) != -1) return;
+    if (findCourse(inputName) != -1) return;
     courses.push_back(new Course(inputName));
 }
 
 bool AssignmentQueue::removeCourse(const string& courseName)
 {
     int i = findCourse(courseName);
-    while (i != -1){
+    while (i != -1) {
         Course* del = courses.at(i);
-        courses.erase(courses.begin()+i);
+        courses.erase(courses.begin() + i);
         delete del;
         return true;
     }
@@ -67,7 +68,7 @@ void AssignmentQueue::setCourseGrade(const string& name, double grade)
 
 char AssignmentQueue::getCourseLetterGrade(const string& name)
 {
-     // Find correct course
+    // Find correct course
     for (Course* course : courses) {
         if (course->courseName == name) {
 
@@ -78,12 +79,12 @@ char AssignmentQueue::getCourseLetterGrade(const string& name)
     }
     return 'F';
 }
-     
+
 //assignment related functions
 void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, string inputAssignment, double points, int dueYear, int dueMonth, int dueDay)
 {
     // Create due date array
-    int dateArray[3] = {dueYear, dueMonth, dueDay};
+    int dateArray[3] = { dueYear, dueMonth, dueDay };
 
     // Find correct course
     for (Course* course : courses) {
@@ -92,10 +93,10 @@ void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, st
             // Find correct category
             for (Category* category : course->categories) {
                 if (category->name == inputCategory) {
-
-                    // Add the Assignment to corresponding category within corrsponding course
-                    category->assignments.push_back(new Assignment(inputAssignment, category, points, dateArray));
-                    break;
+                    Assignment* newAssign = new Assignment(inputAssignment, category, points, dateArray);
+                    category->assignments.push_back(newAssign);
+                    queue.push(newAssign);
+                    return;
                 }
             }
         }
@@ -103,19 +104,39 @@ void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, st
 }
 
 vector<Assignment*> AssignmentQueue::sortedAssignments() const {
-    vector<Assignment*> new_vec;
-    while (!queue.empty()) {
-        new_vec.push_back(queue.top());
+    vector<Assignment*> activeList;
+    for (const Course* course : courses) {
+        for (const Category* category : course->categories) {
+            for (Assignment* assignment : category->assignments) {
+                if (!assignment->isComplete) {
+                    activeList.push_back(assignment);
+                }
+            }
+        }
     }
-    return new_vec;
+
+    std::sort(activeList.begin(), activeList.end(), [](Assignment* a, Assignment* b) {
+        return a->priority > b->priority; // Highest priority first
+    });
+
+    return activeList;
 }
 
 bool AssignmentQueue::updateAssignment(Assignment*& oldItem, const Assignment*& updatedItem)
 {
-    // Use similar code from addAssignment (find assignment to edit using name, then update the rest of the values)
+    if (oldItem == nullptr) return false;
+    oldItem->updatePriority();
+
+    // Rebuild queue so priority order updates
+    priority_queue<Assignment*> newQueue;
+    while (!queue.empty()) {
+        newQueue.push(queue.top());
+        queue.pop();
+    }
+    queue = newQueue;
     return true;
 }
-    
+
 void AssignmentQueue::markDone(string courseName, string categoryName, string assignmentName)
 {
     // Find correct course
@@ -128,7 +149,10 @@ void AssignmentQueue::markDone(string courseName, string categoryName, string as
 
                     // Mark assignmentdone
                     for (Assignment* assignment : category->assignments) {
-                        assignment->isComplete = true;
+                        if (assignment->assignmentName == assignmentName) {
+                            assignment->isComplete = true;
+                            return;
+                        }
                     }
                 }
             }
@@ -136,6 +160,38 @@ void AssignmentQueue::markDone(string courseName, string categoryName, string as
     }
 }
 
+bool AssignmentQueue::removeAssignment(const string& courseName, const string& categoryName, const string& assignmentName)
+{
+    for (Course* course : courses) {
+        if (course->courseName == courseName) {
+            for (Category* category : course->categories) {
+                if (category->name == categoryName) {
+                    for (size_t i = 0; i < category->assignments.size(); i++) {
+                        if (category->assignments[i]->assignmentName == assignmentName) {
+                            Assignment* toDelete = category->assignments[i];
+                            category->assignments.erase(category->assignments.begin() + i);
+                            
+                            // Rebuild priority_queue without the deleted pointer
+                            priority_queue<Assignment*> newQueue;
+                            while (!queue.empty()) {
+                                Assignment* top = queue.top();
+                                queue.pop();
+                                if (top != toDelete) {
+                                    newQueue.push(top);
+                                }
+                            }
+                            queue = newQueue;
+
+                            delete toDelete;
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
 //save/load functions
 void AssignmentQueue::save()
 {
