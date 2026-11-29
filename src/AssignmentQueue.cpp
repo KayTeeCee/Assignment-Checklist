@@ -1,5 +1,8 @@
 #include "AssignmentQueue.hpp"
 #include <fstream>
+#include "Assignment.hpp"
+using std::ofstream;
+using std::ifstream;
 
 AssignmentQueue::AssignmentQueue() {
     courses = vector<Course*>();
@@ -16,60 +19,82 @@ void AssignmentQueue::addCourse(const string& inputName)
 bool AssignmentQueue::removeCourse(const string& courseName)
 {
     int i = findCourse(courseName);
-    while(i != -1){
+    while (i != -1){
         Course* del = courses.at(i);
         courses.erase(courses.begin()+i);
         delete del;
+        return true;
     }
+    return false;
 }
 
-vector<Course*>& AssignmentQueue::getCourses()
-{
-    return courses;
+int AssignmentQueue::findCourse(string name) {
+    int i = 0;
+    for (Course* course : courses) {
+        if (course->courseName == name) {
+            return i;
+        }
+        i++;
+    }
+    return -1;
 }
+
+vector<Course*>& AssignmentQueue::getCourses() { return courses; }
 
 bool AssignmentQueue::empty() const
 {
-    
+    if (queue.empty()) {
+        return true;
+    }
+    return false;
 }
 
-Assignment AssignmentQueue::popNext()
+Assignment* AssignmentQueue::popNext()
 {
-    Assignment to_return = queue.top();
+    Assignment* to_return = queue.top();
     queue.pop();
     return to_return;
 }
 
-void AssignmentQueue::setCourseGrade(string name, double grade)
+void AssignmentQueue::setCourseGrade(const string& name, double grade)
 {
-    
+    int i = findCourse(name);
+
+    if (i != -1) {
+        courses[i]->currentGrade = grade;
+    }
 }
 
-char AssignmentQueue::getCourseLetterGrade(string name)
+char AssignmentQueue::getCourseLetterGrade(const string& name)
 {
      // Find correct course
-    for (Course& course, courses) {
-        if (course.courseName == inputCourse) {
+    for (Course* course : courses) {
+        if (course->courseName == name) {
 
             // Implementation for converting double current grade to letter grade
-            return course.
+            // return course.
+            return 'A';
         }
     }
+    return 'F';
 }
      
 //assignment related functions
-void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, string inputAssignment, int value, int dueYear, int dueMonth, int dueDay)
+void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, string inputAssignment, double points, int dueYear, int dueMonth, int dueDay)
 {
+    // Create due date array
+    int dateArray[3] = {dueYear, dueMonth, dueDay};
+
     // Find correct course
-    for (Course& course, courses) {
-        if (course.courseName == inputCourse) {
+    for (Course* course : courses) {
+        if (course->courseName == inputCourse) {
 
             // Find correct category
-            for (Category& category : course.categories) {
-                if (category.catName == inputCategory) {
+            for (Category* category : course->categories) {
+                if (category->name == inputCategory) {
 
                     // Add the Assignment to corresponding category within corrsponding course
-                    category.addAssignment(inputAssignment, value, dueYear, dueMonth, dueDay);
+                    category->assignments.push_back(new Assignment(inputAssignment, category, points, dateArray));
                     break;
                 }
             }
@@ -77,24 +102,34 @@ void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, st
     }
 }
 
-bool AssignmentQueue::updateAssignment(const Assignment& oldItem, const Assignment& updatedItem)
+vector<Assignment*> AssignmentQueue::sortedAssignments() const {
+    vector<Assignment*> new_vec;
+    while (!queue.empty()) {
+        new_vec.push_back(queue.top());
+    }
+    return new_vec;
+}
+
+bool AssignmentQueue::updateAssignment(Assignment*& oldItem, const Assignment*& updatedItem)
 {
-    // Use similary code from addAssignment (find assignment to edit using name, then update the rest of the values)
+    // Use similar code from addAssignment (find assignment to edit using name, then update the rest of the values)
+    return true;
 }
     
 void AssignmentQueue::markDone(string courseName, string categoryName, string assignmentName)
 {
     // Find correct course
-    for (Course& course, courses) {
-        if (course.courseName == inputCourse) {
+    for (Course* course : courses) {
+        if (course->courseName == courseName) {
 
             // Find correct category
-            for (Category& category : course.categories) {
-                if (category.catName == inputCategory) {
+            for (Category* category : course->categories) {
+                if (category->name == categoryName) {
 
-                    // Mark the assignment as done
-                    category.markAssignmentDone(string asName);
-                    break;
+                    // Mark assignmentdone
+                    for (Assignment* assignment : category->assignments) {
+                        assignment->isComplete = true;
+                    }
                 }
             }
         }
@@ -105,19 +140,16 @@ void AssignmentQueue::markDone(string courseName, string categoryName, string as
 void AssignmentQueue::save()
 {
     // Create the file variable for writing using the file stored in "data" repository
-    ofstream inData("data/data.csv");
+    ofstream inData("data/data.json");
 
-    for (Course& course : courses) {
-        inData << course.courseName << ',' << course.currentGrade;
-        
-        for (Category& category : course.categories) {
-            inData << ',' << '>' << category.name << ',' << category.value;
-            
-            for (Assignment& assignment : category.assignments) {
-                inData << ',' << assignment.asName << ',' << assignment.asValue << ',' << static_cast<int>((assignment.dueDate).year()) << ',' << static_cast<unsigned>((assignment.dueDate).month()) << ',' << static_cast<unsigned>((assignment.dueDate).day());
+    for (Course* course : courses) {
+        // save courses
+        for (Category* category : course->categories) {
+            // save categories
+            for (Assignment* assignment : category->assignments) {
+                // save assignments
             }
         }
-        inData << '\n';
     }
 
     // Close file when we're done with it
@@ -127,9 +159,17 @@ void AssignmentQueue::save()
 void AssignmentQueue::load()
 {
     // Create the file variable for reading using the file stored in "data" repository
-    ifstream outData("data/data.csv");
+    ifstream outData("data/data.json");
 
-    while (
+    for (Course* course : courses) {
+        // process courses
+        for (Category* category : course->categories) {
+            // process categories
+            for (Assignment* assignment : category->assignments) {
+                // process assignments
+            }
+        }
+    }
 
     // Close file when we're done with it
     outData.close();

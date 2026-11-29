@@ -30,20 +30,20 @@ public:
     vector<Course*>& getCourses();
     int findCourse(string name);
 
-    void addAssignment(Assignment a);
-    bool updateAssignment(Assignment* oldItem, const Assignment* updatedItem);
+    void addAssignment(string inputCourse, string inputCategory, string inputAssignment, double points, int dueYear, int dueMonth, int dueDay);
+    bool updateAssignment(Assignment*& oldItem, const Assignment*& updatedItem);
     bool empty() const;
-    Assignment popNext();
+    Assignment* popNext();
 
     
 
     //assignment related functions
     void addAssignment(string courseName, string assignmentName);
-    void markDone(string assignmentName);
+    void markDone(string courseName, string categoryName, string assignmentName);
 
     // TO DO
     // Need to sort assignments for priority list, edit, mark done, and delete
-    vector<Assignment> sortedAssignments() const;
+    vector<Assignment*> sortedAssignments() const;
 
     // For UI to delete an assignment. Removes assignment from its category and queue. Returns false if not found
     bool removeAssignment(const string& courseName, const string& categoryName, const string& assignmentName); 

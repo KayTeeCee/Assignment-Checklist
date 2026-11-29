@@ -4,7 +4,9 @@
 #include "Assignment.hpp"
 #include <iostream>
 #include <vector>
+#include "Course.hpp"
 
+class Course;
 
 using std::string;
 
@@ -12,7 +14,9 @@ struct Category {
     string name;
     double value; // % out of 100.0
     std::vector<Assignment*> assignments; // store all assignments within category
-    Category(string inputName, double inputValue) : name(inputName), value(inputValue) {
+    Course* course;	// <- Course it is contained in
+
+    Category(string inputName, Course* inputCourse, double inputValue) : name(inputName), course(inputCourse), value(inputValue) {
         assignments = std::vector<Assignment*>();
     }
     ~Category(){

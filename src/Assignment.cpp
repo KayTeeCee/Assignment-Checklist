@@ -1,6 +1,6 @@
 #include "Assignment.hpp"
 
-Assignment::Assignment(string name, Category *category, int dueDate[3]){
+Assignment::Assignment(string name, Category *category, double points, int dueDate[3]){
 	assignmentName = name;
 	this->category = category;
 	dueDate[0] = dueDate[0];

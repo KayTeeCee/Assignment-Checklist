@@ -36,39 +36,82 @@ double getNumberInRange(const string& prompt, double low, double high) {
     }
 }
 
+Course* UI::chooseCourse() {
+    vector<Course*>& courses = queue.getCourses();
+    if (courses.empty()) {
+        cout << "No courses added yet.\n";
+        return nullptr;
+    }
+    cout << "Courses:\n";
+    for (size_t i = 0; i < courses.size(); i++) {
+        cout << i + 1 << ". " << courses[i]->courseName << "\n";
+    }
+    cout << "\n";
+    int pick = (int)getNumberInRange("Pick a course: ", 1, courses.size());
+    return courses[pick - 1];
+}
+
+Category* UI::chooseCategory(Course* c) {
+    if (c->categories.empty()) {
+        cout << "No categories added yet.\n";
+        return nullptr;
+    }
+    cout << "Categories:\n";
+    for (size_t i = 0; i < c->categories.size(); i++) {
+        cout << i + 1 << ". " << c->categories[i]->name << "\n";
+    }
+    cout << "\n";
+    int pick = (int)getNumberInRange("Pick a category: ", 1, c->categories.size());
+    return c->categories[pick - 1];
+}
+
+void UI::viewPriorityList() const {
+    vector<Assignment*> list = queue.sortedAssignments();
+    if (list.empty()) {              // ^ Change based on new names for structs
+        cout << "Nothing to do.\n";
+        return;
+    }
+    cout << "Priority list:\n";
+    int index = 1;
+    for (const auto& item : list) {
+        cout << index++ << ". " << item->assignmentName << " (" << item->category->course->courseName << ", " << item->category->name << ")\n";
+        cout << "   Priority: " << item->priority << "\n";                // ^ Change based on new names for structs
+    }
+}
+
+// Menu ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
+// Run Program
 void UI::run() {
     doMenu();
 }
-
 // Show Main Menu
 void UI::showMenu() const {
     cout << "-------------------------------\n";
     cout << "1. Course Options\n";
     cout << "2. Assignment Options\n";
     cout << "3. View Priority List\n";
-    cout << "4. Save\n";
-    cout << "0. Save and quit\n";
+    cout << "0. Quit\n";
     cout << "-------------------------------\n";
 }
-
 // Do Main Menu
 void UI::doMenu() {
     int choice;
     do {
         showMenu();
-        choice = (int)getNumberInRange("Choose an option: ", 0, 4);
+        choice = (int)getNumberInRange("Choose an option: ", 0, 3);
         cout << "\n";
         switch (choice) {
         case 1: doCourseOptions(); break;
         case 2: doAssignmentOptions(); break;
         case 3: viewPriorityList(); break;
-        case 4: saveManually(); break;
-        case 0: saveManually(); break;
+        case 0: break;
         }
     } while (choice != 0);
 }
+// Menu ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧
 
-// Course Options
+// Course ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
+// Show Course Options
 void UI::showCourseOptions() const {
     cout << "-------------------------------\n";
     cout << "1. Add a course\n";
@@ -78,7 +121,6 @@ void UI::showCourseOptions() const {
     cout << "5. Back to Main Menu\n";
     cout << "-------------------------------\n";
 }
-
 // Do Course Options
 void UI::doCourseOptions() {
     int choice;
@@ -96,53 +138,22 @@ void UI::doCourseOptions() {
         cout << "\n";
     } while (choice != 5);
 }
-
-// Assignment Options
-void UI::showAssignmentOptions() const {
-    cout << "-------------------------------\n";
-    cout << "1. Add an assignment\n";
-    cout << "2. Delete an assignment\n";
-    cout << "3. Edit an assignment\n";
-    cout << "4. View assignments\n";
-    cout << "5. Mark assignment as done\n";
-    cout << "6. Back to Main Menu\n";
-    cout << "-------------------------------\n";
-}
-
-// Do Assignment Options
-void UI::doAssignmentOptions() {
-    int choice;
-    do {
-        showAssignmentOptions();
-        choice = (int)getNumberInRange("Choose an option: ", 1, 6);
-        cout << "\n";
-
-        switch (choice) {
-        case 1: addAssignment(); break;
-        case 2: deleteAssignment(); break;
-        case 3: editAssignment(); break;
-        case 4: viewAssignments(); break;
-        case 5: markAssignmentDone(); break;
-        case 6: break;
-        }
-
-        std::cout << "\n";
-    } while (choice != 6);
-}
-
+// Add Course
 void UI::addCourse() {
     string name = getNonEmptyLine("Course name: ");
     const vector<Course*>& courses = queue.getCourses();
+    // Skip if already exists
     for (const Course* course : courses) {
         if (course->courseName == name) {
             cout << "You already have a course called " << name << ".\n";
             return;
         }
     }
-    queue.addCourse((name));
+    // Add the course
+    queue.addCourse(name);
     cout << "  Added " << name << ".\n";
 }
-
+// Delete Course
 void UI::deleteCourse() {
     Course* c = chooseCourse();
     if (c == nullptr) return;
@@ -151,24 +162,25 @@ void UI::deleteCourse() {
     queue.removeCourse(name);
     cout << " Deleted " << name << ".\n";
 }
-
+// Edit Course
 void UI::editCourse() {
     Course* c = chooseCourse();
     if (c == nullptr) return;
 
     doCourseEditOptions(c);
 }
-
+// Course Edit Options ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
+// Show Course Edit Options
 void UI::showCourseEditOptions() const {
     cout << "-------------------------------\n";
     cout << "1. Change this course name\n";
     cout << "2. Change the current grade for this course\n";
-    cout << "3. Course Category Options\n"; 
-    cout << "4. Edit Grade Ranges\n";
+    cout << "3. Edit Grade Ranges\n";
+    cout << "4. Course Category Options\n";
     cout << "5. Back\n";
     cout << "-------------------------------\n";
 }
-
+// Do Course Edit Options
 void UI::doCourseEditOptions(Course* c) {
     int choice;
     do {
@@ -178,23 +190,23 @@ void UI::doCourseEditOptions(Course* c) {
         switch (choice) {
         case 1: editCourseName(c); break;
         case 2: editCourseGrade(c); break;
-        case 3: categoryOptions(c); break;
-        case 4: editGradeRange(c); break;
+        case 3: editGradeRange(c); break;
+        case 4: categoryOptions(c); break;
         case 5: break; // Go back up one menu
         }
         std::cout << "\n";
     } while (choice != 5);
 }
-
+// Edit Course name
 void UI::editCourseName(Course* c) {
     string new_name = getNonEmptyLine("New course name: ");
     c->courseName = new_name;
 }
-
+// Edit Course Grade
 void UI::editCourseGrade(Course* c) {
     c->currentGrade = getNumberInRange("New course grade in percent: ", 0, 100);
 }
-
+// Edit Grade Range
 void UI::editGradeRange(Course* c) {
     string input = getNonEmptyLine("Letter (A-D): ");
     char letter = (char)std::toupper(input[0]);
@@ -208,30 +220,95 @@ void UI::editGradeRange(Course* c) {
     else
         cout << " Not updated, it has to stay between the letters above and below it.\n";
 }
-
+// Edit Category
+void UI::categoryOptions(Course* c) {
+    doCategoryOptions(c);
+}
+// Category ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
+// Show Category Options
 void UI::showCategoryOptions() const {
     cout << "-------------------------------\n";
     cout << "1. Add a category\n";
-    cout << "2. Remove a category\n";
-    cout << "3. Back\n";
+    cout << "2. Delete a category\n";
+    cout << "3. Edit a category\n";
+    cout << "4. View categories\n";
+    cout << "5. Back\n";
     cout << "-------------------------------\n";
 }
-
-void UI::categoryOptions(Course* c) {
+// Do Category Options
+void UI::doCategoryOptions(Course* c) {
     int choice;
     do {
         showCategoryOptions();
-        choice = (int)getNumberInRange("Choose an option: ", 1, 3);
+        choice = (int)getNumberInRange("Choose an option: ", 1, 5);
         cout << "\n";
         switch (choice) {
         case 1: addCategory(c); break;
         case 2: removeCategory(c); break;
-        case 3: break;
+        case 3: editCategory(c); break;
+        case 4: viewCategories(c); break;
+        case 5: break;
         }
         cout << "\n";
-    } while (choice != 3);
+    } while (choice != 5);
 }
+// Add Category
+void UI::addCategory(Course* c) {
+    string name = getNonEmptyLine("Category name: ");
+    if (c->findCategory(name) != -1) {
+        cout << "  This category already exists in " << c->courseName << ".\n";
+        return;
+    }
 
+    double percent = getNumberInRange("Weight in percent: ", 0, 100);
+    c->addOrEditCategory(name, percent);
+
+    double total = 0.0;
+    for (const Category* cat : c->categories) {
+        total += cat->value;
+    }
+
+    // Weight validation
+    if (c->verifyCategories()) {
+        cout << "  Weights now add up to 100%.\n";
+    }
+    else if (total > 100.0) {
+        cout << "  Category weights exceed 100%.\n";
+    }
+    else {
+        cout << "  Saved. Weights don't add up to 100% yet.\n";
+    }
+}
+// Remove Category
+void UI::removeCategory(Course* c) {
+    if (c->categories.size() == 1 && c->categories[0]->name == "default") {
+        cout << "  No categories to remove.\n";
+        return;
+    }
+
+    cout << "Categories:\n";
+    for (size_t i = 0; i < c->categories.size(); i++) {
+        cout << i + 1 << ". " << c->categories[i]->name << " (" << c->categories[i]->value << "%)\n";
+    }
+    cout << "\n";
+
+    int pick = (int)getNumberInRange("Pick a category to remove: ", 1, c->categories.size());
+    string name = c->categories[pick - 1]->name;
+    c->removeCategory(name);
+    cout << "  Removed " << name << ".\n";
+}
+// Edit Category
+void UI::editCategory(Course* c) {
+
+}
+// View Categories
+void UI::viewCategories(Course* c) {
+
+}
+// Category ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧
+// Course Edit Options ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧
+
+// View Courses
 void UI::viewCourses() const {
     const vector<Course*>& courses = queue.getCourses();
     if (courses.empty()) {
@@ -259,72 +336,46 @@ void UI::viewCourses() const {
         }
     }
 }
+// Course ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧
 
-Course* UI::chooseCourse() {
-    vector<Course*>& courses = queue.getCourses();
-    if (courses.empty()) {
-        cout << "No courses added yet.\n";
-        return nullptr;
-    }
-    cout << "Courses:\n";
-    for (size_t i = 0; i < courses.size(); i++) {
-        cout << i + 1 << ". " << courses[i]->courseName << "\n";
-    }
-    cout << "\n";
-    int pick = (int)getNumberInRange("Pick a course: ", 1, courses.size());
-    return courses[pick - 1];
+// Assignment ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
+// Show Assignment Options
+void UI::showAssignmentOptions() const {
+    cout << "-------------------------------\n";
+    cout << "1. Add an assignment\n";
+    cout << "2. Delete an assignment\n";
+    cout << "3. Edit an assignment\n";
+    cout << "4. View assignments\n";
+    cout << "5. Mark assignment as done\n";
+    cout << "6. Back to Main Menu\n";
+    cout << "-------------------------------\n";
 }
+// Do Assignment Options
+void UI::doAssignmentOptions() {
+    int choice;
+    do {
+        showAssignmentOptions();
+        choice = (int)getNumberInRange("Choose an option: ", 1, 6);
+        cout << "\n";
 
-void UI::addCategory(Course* c) {
-    string name = getNonEmptyLine("Category name: ");
-    if (c->findCategory(name) != -1) {
-        cout << "  This category already exists in " << c->courseName << ".\n";
-        return;
-    }
+        switch (choice) {
+        case 1: addAssignment(); break;
+        case 2: deleteAssignment(); break;
+        case 3: editAssignment(); break;
+        case 4: viewAssignments(); break;
+        case 5: markAssignmentDone(); break;
+        case 6: break;
+        }
 
-    double percent = getNumberInRange("Weight in percent: ", 0, 100);
-    c->addOrEditCategory(name, percent);
-
-    double total = 0.0;
-    for (const Category* cat : c->categories) {
-        total += cat->value;
-    }
-
-    // Weight validation
-    if (c->verifyCategories()) {
-        cout << "  Weights now add up to 100%.\n";
-    }
-    else if (total > 100.0) {
-        cout << "  Category weights exceed 100%.\n";
-    }
-    else {
-        cout << "  Saved. Weights don't add up to 100% yet.\n";
-    }
+        std::cout << "\n";
+    } while (choice != 6);
 }
-
-void UI::removeCategory(Course* c) {
-    if (c->categories.size() == 1 && c->categories[0]->name == "default") {
-        cout << "  No categories to remove.\n";
-        return;
-    }
-
-    cout << "Categories:\n";
-    for (size_t i = 0; i < c->categories.size(); i++) {
-        cout << i + 1 << ". " << c->categories[i]->name << " (" << c->categories[i]->value << "%)\n";
-    }
-    cout << "\n";
-
-    int pick = (int)getNumberInRange("Pick a category to remove: ", 1, c->categories.size());
-    string name = c->categories[pick - 1]->name;
-    c->removeCategory(name);
-    cout << "  Removed " << name << ".\n";
-}
-
+// Add Assignment
 void UI::addAssignment() {
     Course* c = chooseCourse();
     if (c == nullptr) return;
 
-    if (c->categories.size() == 1 && c-> categories[0]->name == "default") {
+    if (c->categories.size() == 1 && c->categories[0]->name == "default") {
         cout << "  This course has no categories yet. Add one in course options.\n";
         return;
     }
@@ -348,13 +399,13 @@ void UI::addAssignment() {
     queue.addAssignment(c->courseName, names[pick - 1], name, points, year, month, day); // Change based on new names for structs
     cout << " Added " << name << ".\n";
 }
-
+// Delete Assignment
 void UI::deleteAssignment() {
     // TO DO waiting on removeAssignment in AssignmentQueue
 }
-
+// Edit Assignment
 void UI::editAssignment() { // Waiting on edit function 
-    vector<Assignment> list = queue.sortedAssignments(); // Change based on new names for structs
+    vector<Assignment*> list = queue.sortedAssignments(); // Change based on new names for structs
     if (list.empty()) {
         cout << "No assignments to edit.\n";
         return;
@@ -362,12 +413,12 @@ void UI::editAssignment() { // Waiting on edit function
 
     cout << "Assignments:\n";
     for (size_t i = 0; i < list.size(); i++) {
-        cout << i + 1 << ". " << list[i].assignmentName << " (" << list[i].courseName << ", " << list[i].category->name << ")\n";
+        cout << i + 1 << ". " << list[i]->assignmentName << " (" << list[i]->category->course->courseName << ", " << list[i]->category->name << ")\n";
     }                                                                //        ^ Change based on new names for structs
     cout << "\n";
 
     int pick = (int)getNumberInRange("Pick an assignment: ", 1, list.size());
-    Assignment updated = list[pick - 1];
+    Assignment* updated = list[pick - 1];
 
     cout << "1. Edit name\n";
     cout << "2. Edit points\n";
@@ -375,25 +426,24 @@ void UI::editAssignment() { // Waiting on edit function
     int field = (int)getNumberInRange("What do you want to change? ", 1, 3);
 
     if (field == 1) {
-        updated.assignmentName = getNonEmptyLine("New assignment name: ");
+        updated->assignmentName = getNonEmptyLine("New assignment name: ");
     }
     else if (field == 2) {
-        updated.points = getNumberInRange("New points: ", 0, 100000); 
+        updated->points = getNumberInRange("New points: ", 0, 100000);
     } //            ^ Change based on new names for structs
     else {
-        updated.dueDate[0] = (int)getNumberInRange("New due year: ", 2000, 2100);
-        updated.dueDate[1] = (int)getNumberInRange("New due month (1-12): ", 1, 12);
-        updated.dueDate[2] = (int)getNumberInRange("New due day (1-31): ", 1, 31);
+        updated->dueDate[0] = (int)getNumberInRange("New due year: ", 2000, 2100);
+        updated->dueDate[1] = (int)getNumberInRange("New due month (1-12): ", 1, 12);
+        updated->dueDate[2] = (int)getNumberInRange("New due day (1-31): ", 1, 31);
     }
-    if (queue.updateAssignment(list[pick - 1], updated)) { // Change based on new names for structs
-        cout << "  Updated " << updated.assignmentName << ".\n";
+    /*if (queue.updateAssignment(list[pick - 1], updated)) { // Change based on new names for structs
+        cout << "  Updated " << updated->assignmentName << ".\n";
     }
     else {
         cout << "  Could not update the assignment.\n";
-    }
+    }*/
 }
-
-
+// View Assignments
 void UI::viewAssignments() const {
     const vector<Course*>& courses = queue.getCourses();
     if (courses.empty()) {
@@ -422,44 +472,25 @@ void UI::viewAssignments() const {
         cout << "\n";
     }
 }
-
+// Mark Assignment as Done
 void UI::markAssignmentDone() {
-    vector<Assignment> list = queue.sortedAssignments(); 
+    vector<Assignment*> list = queue.sortedAssignments();
     if (list.empty()) {                  // ^ Change based on new names for structs   
         cout << "Nothing to mark done.\n";
         return;
     }
 
     for (size_t i = 0; i < list.size(); i++) {
-        cout << i + 1 << ". " << list[i].assignmentName << " (" << list[i].courseName << ", " << list[i].category->name << ")\n";
+        cout << i + 1 << ". " << list[i]->assignmentName << " (" << list[i]->category->course->courseName << ", " << list[i]->category->name << ")\n";
     }                                                                        // ^ Change based on new names for structs
     cout << "\n";
 
     int pick = (int)getNumberInRange("Which one is done? ", 1, list.size());
-    Assignment chosen = list[pick - 1];
+    Assignment* chosen = list[pick - 1];
 
-    queue.markDone(chosen.courseName, chosen.category->name, chosen.assignmentName);    // <- Change based on new names for structs
+    queue.markDone(chosen->category->course->courseName, chosen->category->name, chosen->assignmentName);    // <- Change based on new names for structs
     // ^ Change based on new names for structs
-    cout << "  Done: " << chosen.assignmentName << " (" << chosen.courseName << ")\n";
+    cout << "  Done: " << chosen->assignmentName << " (" << chosen->category->course->courseName << ")\n";
     //  ^ Change based on new names for structs
 }
-
-void UI::viewPriorityList() const {
-    vector<Assignment> list = queue.sortedAssignments();
-    if (list.empty()) {              // ^ Change based on new names for structs
-        cout << "Nothing to do.\n";
-        return;
-    }
-    cout << "Priority list:\n";
-    int index = 1;
-    for (const auto& item : list) {
-        cout << index++ << ". " << item.assignmentName << " (" << item.courseName << ", " << item.category->name << ")\n";
-        cout << "   Priority: " << item.priority << "\n";                // ^ Change based on new names for structs
-    }
-}
-
-void UI::saveManually() {
-    queue.save();
-    cout << " Saved.\n";
-}
-
+// Assignment ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧

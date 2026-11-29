@@ -13,11 +13,11 @@ Format:
     				“Assignments”:[
     					“<Assignment 1 Name>”:{
     						“Point Value”: <Points>,
-    							“Due Date” : “<Due Date>”,
+    							“Due Date” : “<Due Date>”
     				    }
         				“<Assignment 2 Name>” : {
         					“Point Value”: <Points>,
-        					“Due Date” : “<Due Date>”,
+        					“Due Date” : “<Due Date>”
         				}
                         ...Next Assignments...
     				]
@@ -40,11 +40,11 @@ Example:
     				“Assignments”:[
     					“Homework Exercise 1”:{
     						“Point Value”:100,
-    						“Due Date”:9,20,2026,
+    						“Due Date”:2026,20,9
     				    }
         				“<Homework Exercise 2>”:{
         					“Point Value”:100,
-        					“Due Date”:10,4,2026,
+        					“Due Date”:2026,4,10
         				}
     				]
     			}
@@ -53,11 +53,11 @@ Example:
     				“Assignments”:[
     					“LeetCode Activity 1”:{
     						“Point Value”:10,
-    						“Due Date”:9,6,2026,
+    						“Due Date”:2026,6,9
     				    }
         				“<LeetCode Activity 2>”:{
         					“Point Value”:10,
-        					“Due Date”:9,20,2026,
+        					“Due Date”:2026,20,9
         				}
     				]
     			}
@@ -66,7 +66,7 @@ Example:
     				“Assignments”:[
     					“Study for Midterm Exam”:{
     						“Point Value”:80,
-    						“Due Date”:10,27,2026,
+    						“Due Date”:2026,27,10
     				    }
     				]
     			}
@@ -75,19 +75,19 @@ Example:
     				“Assignments”:[
     					“Project Specs”:{
     						“Point Value”:0,
-    						“Due Date”:10,25,2026,
+    						“Due Date”:2026,25,10
     				    }
                         “Progress Update Presentation”:{
     						“Point Value”:0,
-    						“Due Date”:11,23,2026,
+    						“Due Date”:2026,23,11
     				    }
                         “Project Submission”:{
     						“Point Value”:65,
-    						“Due Date”:11,29,2026,
+    						“Due Date”:2026,29,11
     				    }
                         “Final Presentation”:{
     						“Point Value”:0,
-    						“Due Date”:12,30,2026,
+    						“Due Date”:2026,30,12
     				    }
     				]
     			}
@@ -96,7 +96,7 @@ Example:
     				“Assignments”:[
     					“Study for Final Exam”:{
     						“Point Value”:107,
-    						“Due Date”:12,9,2026,
+    						“Due Date”:2026,9,12
     				    }
     				]
     			}

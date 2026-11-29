@@ -1,7 +1,7 @@
 #include "Course.hpp"
 
-Course::Course(string name, double grade = 100.00) : letterRange{90.0,80.0,70.0,60.0}, courseName(name), currentGrade(grade) {
-    categories.push_back(new Category("default", 100.0)); // <- defualt 1 category for 100% (overwrite once we add more)
+Course::Course(string name, double grade) : letterRange{90.0,80.0,70.0,60.0}, courseName(name), currentGrade(grade) {
+    categories.push_back(new Category("default", this, 100.0)); // <- defualt 1 category for 100% (overwrite once we add more)
 }
 
 //O(n)
@@ -21,7 +21,7 @@ void Course::addOrEditCategory(string name, double points){
     }
 
     // Add the category we want to add to the vector of categories
-    categories.push_back(new Category(name, points));
+    categories.push_back(new Category(name, this, points));
 }
 
 

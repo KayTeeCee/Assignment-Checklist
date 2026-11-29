@@ -5,7 +5,6 @@
 #include <chrono>
 
 struct Category;
-struct Course;
 
 using std::string;
 
