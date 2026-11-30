@@ -5,6 +5,7 @@
 
 #define DUE_DATE_MULT 10
 #define SCORE_MULT 5
+#define LETTER_MULT 5
 
 struct Category;
 
@@ -22,6 +23,7 @@ struct Assignment {
 	// Constructor
     Assignment(string name, Category *category, double points, int dueDate[3], int currentDate[3]);
 
+    int toNearestLetterGrade();
 	// Calculate priority based on due date, course grade, and assignment value, using custom equation
     void updatePriority(int currentDate[3]);
 

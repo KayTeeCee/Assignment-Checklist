@@ -29,7 +29,9 @@ void AssignmentQueue::addCourse(const string& inputName)
 {
     //dont add duplicate course names
     if (findCourse(inputName) != -1) return;
-    courses.push_back(new Course(inputName));
+    Course* course = new Course(inputName);
+    course->categories.push_back(new Category("default", course, 100.0));
+    courses.push_back(course);
 }
 
 //delete a course, and all of its categories and assignments from memory
@@ -351,7 +353,7 @@ void AssignmentQueue::load()
                 arr_for_dueDate[2] = assignmentData["Due Date"][2].get<int>(); // day
 
                 // Create and set values for current assignment
-                Assignment* assignment = new Assignment(assignmentName, category, assignmentData["Point Value"].get<int>(), arr_for_dueDate);
+                Assignment* assignment = new Assignment(assignmentName, category, assignmentData["Point Value"].get<int>(), arr_for_dueDate, currentDate);
                 assignment->isComplete = assignmentData["Is Complete?"].get<bool>();
 
                 // Add created assignment to assignments vector in corresponding category

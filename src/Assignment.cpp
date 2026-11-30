@@ -1,4 +1,6 @@
 #include "Assignment.hpp"
+#include "Category.hpp"
+#include "Course.hpp"
 
 Assignment::Assignment(string name, Category* category, double points, int dueDate[3], int currentDate[3]) {
     this->assignmentName = name;
@@ -36,12 +38,27 @@ int dayTotal(int date[3]) {
     return total;
 }
 
+int Assignment::toNearestLetterGrade(){
+    double grade = category->course->currentGrade;
+    double *ranges = category->course->letterRange;
+    double nearest = ranges[0];
+    int prevDiff = 0;
+    for(int i = 0; i < 4; i++){
+        int diff = grade - ranges[i];
+        if(diff > 0){
+            return prevDiff;
+        }
+        prevDiff = diff;
+    }
+    return 0;
+}
 
 
 void Assignment::updatePriority(int currentDate[3]) {
     int daysToDue = dayTotal(dueDate) - dayTotal(currentDate);
     priority = (100 - daysToDue) * DUE_DATE_MULT;
-    //priority += ((points * category->value) / 100) * SCORE_MULT;
+    priority += ((points * category->value) / 100) * SCORE_MULT;
+    priority += (10 - toNearestLetterGrade()) * LETTER_MULT;
 }
 
 bool operator< (Assignment& lhs, Assignment& rhs) {
