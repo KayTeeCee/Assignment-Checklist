@@ -14,11 +14,13 @@ Format:
     				“Assignments”:[
     					“<Assignment 1 Name>”:{
     						“Point Value”: <Points>,
-    							“Due Date” : “<Due Date>”
+    						“Due Date” : “<dueDate[3]>”
+                            "Is Complete?":<isComplete>"
     				    }
         				“<Assignment 2 Name>” : {
         					“Point Value”: <Points>,
         					“Due Date” : “<dueDate[3]>”
+                            "Is Complete?":<isComplete>"
         				}
                         ...Next Assignments...
     				]

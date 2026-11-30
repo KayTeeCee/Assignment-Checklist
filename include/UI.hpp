@@ -33,7 +33,7 @@ private:
                         void editCourseGrade(Course* c);        // 2 <<<
                         void editGradeRange(Course* c);         // 3 <<<
 
-                        void categoryOptions(Course* c);      // 4 <<<                
+                        void categoryOptions(Course* c);        // 4 <<<                
                         // Categories                           // 4 <<< ∨
                             void showCategoryOptions() const;       // Show Options
                             void doCategoryOptions(Course* c);      // Function runner
@@ -41,7 +41,7 @@ private:
 
                                 void addCategory(Course* c);            // 1 <<<<
                                 void removeCategory(Course* c);         // 2 <<<<
-                                void editCategory(Course* c);           // 3 <<<< // TO DO
+                                void editCategory(Course* c);           // 3 <<<<
                                 void viewCategories(Course* c);         // 4 <<<<
                                 // Back up one menu                     // 5 <<<<
 

@@ -9,6 +9,9 @@
 using std::ofstream;
 using std::ifstream;
 using nlohmann::json;
+using std::cout;
+using std::endl;
+using std::cin;
 
 AssignmentQueue::AssignmentQueue() {
     courses = vector<Course*>();
@@ -230,7 +233,7 @@ void AssignmentQueue::save()
     ofstream inData("data.json");
 
     if (!inData.is_open()) {
-        std::cout << "Failed to open file.\n";
+        std::cout << "Failed to save file.\n";
         return;
     }
 
@@ -239,8 +242,9 @@ void AssignmentQueue::save()
 
     // Close file when we're done with it
     inData.close();
+
+    cout << "Successfully saved data" << endl;
 }
-#include <windows.h>
 // load function
 void AssignmentQueue::load()
 {
@@ -248,7 +252,7 @@ void AssignmentQueue::load()
     ifstream outData("data.json");
 
     if (!outData.is_open()) {
-        std::cout << "Failed to open file.\n";
+        std::cout << "Failed to load save file.\n";
         return;
     }
 
@@ -258,24 +262,12 @@ void AssignmentQueue::load()
     // Load data from file into the json object
     outData >> j;
 
-    /*try {
-    }
-    catch (const json::parse_error& error) {
-        std::cout << "Failed to load saved data: " << error.what() << '\n';
-        outData.close();
-        return;
-    }
-    if (!j.contains("Courses")) {
-        outData.close();
-        return;
-    }*/
-
     for (auto& courseItem : j["Courses"].items()) {
         string courseName = courseItem.key();
         auto& courseData = courseItem.value();
 
         // Create and set values for current course
-        Course* course = new Course(courseName, courseData["Grade"]);
+        Course* course = new Course(courseName, courseData["Grade"].get<double>());
         course->letterRange[0] = courseData["Letter Ranges"][0].get<double>();
         course->letterRange[1] = courseData["Letter Ranges"][1].get<double>();
         course->letterRange[2] = courseData["Letter Ranges"][2].get<double>();
@@ -286,7 +278,7 @@ void AssignmentQueue::load()
             auto& categoryData = categoryItem.value();
 
             // Create and set values for current category
-            Category* category = new Category(categoryName, course, categoryData["Category Value"]);
+            Category* category = new Category(categoryName, course, categoryData["Category Value"].get<double>());
 
             for (auto& assignmentItem : categoryData["Assignments"].items()) {
                 string assignmentName = assignmentItem.key();
@@ -299,7 +291,7 @@ void AssignmentQueue::load()
                 arr_for_dueDate[2] = assignmentData["Due Date"][2].get<int>(); // day
 
                 // Create and set values for current assignment
-                Assignment* assignment = new Assignment(assignmentName, category, assignmentData["Point Value"], arr_for_dueDate);
+                Assignment* assignment = new Assignment(assignmentName, category, assignmentData["Point Value"].get<int>(), arr_for_dueDate);
                 assignment->isComplete = assignmentData["Is Complete?"].get<bool>();
 
                 // Add created assignment to assignments vector in corresponding category
@@ -314,4 +306,62 @@ void AssignmentQueue::load()
 
     // Close file when we're done with it
     outData.close();
+
+    cout << "Successfully loaded save file" << endl;
+    cout << "Press Enter to Continue...";
+    cin.get();
+    cout << endl;
+}
+// Print json file
+void AssignmentQueue::printJSON() {
+    // Create the file variable for reading using the file stored in "data" repository
+    ifstream outData("data.json");
+
+    if (!outData.is_open()) {
+        std::cout << "Failed to read file.\n";
+        return;
+    }
+
+    // Create the json object
+    json j;
+
+    // Load data from file into the json object
+    outData >> j;
+
+    cout << "{Courses}" << endl;
+    for (auto& courseItem : j["Courses"].items()) {
+        string courseName = courseItem.key();
+        auto& courseData = courseItem.value();
+
+        cout << courseName << ":" << endl;
+        cout << "   " << "Grade = " << courseData["Grade"].get<double>() << endl;
+        cout << "   Grade Lower Bounds = A:" << courseData["Letter Ranges"][0].get<double>() << "%, ";
+        cout << "B:" << courseData["Letter Ranges"][1].get<double>() << "%, ";
+        cout << "C:" << courseData["Letter Ranges"][2].get<double>() << "%, ";
+        cout << "D:" << courseData["Letter Ranges"][3].get<double>() << "%" << endl;
+
+        cout << "   {Categories}" << endl;
+        for (auto& categoryItem : courseData["Categories"].items()) {
+            string categoryName = categoryItem.key();
+            auto& categoryData = categoryItem.value();
+
+            cout << "   " << categoryName << ":" << endl;
+            cout << "       Percentage of Total Grade = " << categoryData["Category Value"].get<double>() << endl;
+
+            cout << "       {Assignments}" << endl;
+            for (auto& assignmentItem : categoryData["Assignments"].items()) {
+                string assignmentName = assignmentItem.key();
+                auto& assignmentData = assignmentItem.value();
+
+                cout << "       " << assignmentName << ":" << endl;
+                cout << "           Points = " << assignmentData["Point Value"].get<int>() << endl;
+                cout << "           Due Date = " << assignmentData["Due Date"][2].get<int>() << "/" << assignmentData["Due Date"][1].get<int>() << "/" << assignmentData["Due Date"][0].get<int>() << endl;
+                cout << "           Completed? = " << ((assignmentData["Is Complete?"].get<bool>()) ? "true" : "false") << endl;
+            }
+        }
+    }
+
+    // Close file when we're done with it
+    outData.close();
+    cout << endl;
 }

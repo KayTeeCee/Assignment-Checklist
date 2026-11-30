@@ -56,6 +56,7 @@ public:
     void load();
     void loadCourseList();
     void loadAssignmentList();
+    void printJSON();
 };
 
 

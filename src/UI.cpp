@@ -9,6 +9,7 @@ using std::string;
 using std::vector;
 using std::cin;
 using std::cout;
+using std::endl;
 
 string getNonEmptyLine(const string& prompt) {
     string line;
@@ -94,17 +95,41 @@ void UI::viewPriorityList() const {
 // Run Program
 void UI::run() {
     string ans;
+    // Ask to print JSON file
     do {
-        ans = getNonEmptyLine("Would you like to load last saved data? (y/n): ");
+        ans = getNonEmptyLine("Would you like to see data in save file? (y/n): ");
+        cout << endl;
+
+        if (ans == "y") { queue.printJSON(); break; }
+        else if (ans == "n") {break;}
+
+        cout << "Invalid, please enter 'y' or 'n'.\n";
+    } while (ans != "y" && ans != "n");
+    // Ask to load JSON file
+    do {
+        ans = getNonEmptyLine("Would you like to load data from save file? (y/n): ");
+        cout << endl;
 
         if (ans == "y") { queue.load(); break; }
-        else if (ans == "n") {break;}
+        else if (ans == "n") { break; }
 
         cout << "Invalid, please enter 'y' or 'n'.\n";
     } while (ans != "y" && ans != "n");
 
     doMenu();
-    queue.save();
+
+    // Ask to save file
+    do {
+        ans = getNonEmptyLine("Would you like to save your data to the save file? (y/n): ");
+        cout << endl;
+
+        if (ans == "y") { queue.save(); break; }
+        else if (ans == "n") { break; }
+
+        cout << "Invalid, please enter 'y' or 'n'.\n";
+    } while (ans != "y" && ans != "n");
+
+    cout << "Quit the Program" << endl;
 }
 // Show Main Menu
 void UI::showMenu() const {
