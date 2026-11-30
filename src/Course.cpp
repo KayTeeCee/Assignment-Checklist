@@ -1,13 +1,17 @@
 #include "Course.hpp"
 
-Course::Course(string name, double grade) : letterRange{90.0,80.0,70.0,60.0}, courseName(name), currentGrade(grade) {
+Course::Course(string name, double grade) : letterRange{ 90.0,80.0,70.0,60.0 }, courseName(name), currentGrade(grade) {
     //categories.push_back(new Category("default", this, 100.0)); // <- defualt 1 category for 100% (overwrite once we add more)
 }
 
+Course::~Course() {
+    for (Category* c : categories) delete c;   // ~Category deletes its assignments
+}
+
 //O(n)
-void Course::addOrEditCategory(string name, double points){
+void Course::addOrEditCategory(string name, double points) {
     //overwrite default category
-    if(categories.at(0)->name == "default"){
+    if (!categories.empty() && categories.at(0)->name == "default") {
         categories.at(0)->name = name;
         categories.at(0)->value = points;
         return;
@@ -15,7 +19,7 @@ void Course::addOrEditCategory(string name, double points){
 
     //overwrite existing category with same name, if exists
     int i = findCategory(name);
-    if(i != -1){
+    if (i != -1) {
         categories.at(i)->value = points;
         return;
     }
@@ -25,10 +29,10 @@ void Course::addOrEditCategory(string name, double points){
 }
 
 
-void Course::removeCategory(string name){
+void Course::removeCategory(string name) {
     // Removes "all" categories with the name, (we don't let creation of multiple categories with the same name)
     int i = findCategory(name);
-    while(i != -1){
+    while (i != -1) {
         Category* del = categories.at(i);
         categories.erase(categories.begin() + i);
         delete del;
@@ -36,37 +40,37 @@ void Course::removeCategory(string name){
     }
 }
 
-bool Course::verifyCategories(){
-        double total = 0.0;
-        for(Category* category : categories){
-            //iterate through categories
-            total += category->value;
-        }
-        return total == 100.0;
+bool Course::verifyCategories() {
+    double total = 0.0;
+    for (Category* category : categories) {
+        //iterate through categories
+        total += category->value;
+    }
+    return total == 100.0;
 }
 
-bool Course::setLowerBound(char letter, double newLowerBound){
-        if(letter >= 'A' && letter <= 'D'){
-            double minimum = 0.00;
-            double maximum = 100.0;
-            if(letter != 'D'){
-                minimum = letterRange[letter + 1 - 'A'];
-            }
-            if(letter != 'A'){
-                maximum = letterRange[letter - 1 - 'A'];
-            }
-
-            if(minimum < newLowerBound && maximum > newLowerBound){
-                letterRange[letter - 'A'] = newLowerBound;
-                return true;
-           }
+bool Course::setLowerBound(char letter, double newLowerBound) {
+    if (letter >= 'A' && letter <= 'D') {
+        double minimum = 0.00;
+        double maximum = 100.0;
+        if (letter != 'D') {
+            minimum = letterRange[letter + 1 - 'A'];
         }
-        return false;
+        if (letter != 'A') {
+            maximum = letterRange[letter - 1 - 'A'];
+        }
+
+        if (minimum < newLowerBound && maximum > newLowerBound) {
+            letterRange[letter - 'A'] = newLowerBound;
+            return true;
+        }
+    }
+    return false;
 }
 
-int Course::findCategory(string name){
-    for(int i = 0; i < categories.size(); i++){
-        if(categories.at(i)->name == name){
+int Course::findCategory(string name) {
+    for (int i = 0; i < categories.size(); i++) {
+        if (categories.at(i)->name == name) {
             return i;
         }
     }
