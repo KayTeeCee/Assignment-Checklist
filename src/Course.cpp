@@ -1,7 +1,7 @@
 #include "Course.hpp"
 
 Course::Course(string name, double grade) : letterRange{90.0,80.0,70.0,60.0}, courseName(name), currentGrade(grade) {
-    categories.push_back(new Category("default", this, 100.0)); // <- defualt 1 category for 100% (overwrite once we add more)
+    //categories.push_back(new Category("default", this, 100.0)); // <- defualt 1 category for 100% (overwrite once we add more)
 }
 
 //O(n)

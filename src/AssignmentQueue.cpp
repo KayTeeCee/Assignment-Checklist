@@ -1,9 +1,14 @@
 #include "AssignmentQueue.hpp"
-#include <fstream>
 #include "Assignment.hpp"
+
 #include <algorithm>
+
+#include <fstream>
+#include "json.hpp"
+
 using std::ofstream;
 using std::ifstream;
+using nlohmann::json;
 
 AssignmentQueue::AssignmentQueue() {
     courses = vector<Course*>();
@@ -192,39 +197,119 @@ bool AssignmentQueue::removeAssignment(const string& courseName, const string& c
     }
     return false;
 }
-//save/load functions
+
+// save function
 void AssignmentQueue::save()
 {
-    // Create the file variable for writing using the file stored in "data" repository
-    ofstream inData("data/data.json");
+    // Create json object
+    json j;
 
     for (Course* course : courses) {
-        // save courses
+        j["Courses"][course->courseName]["Grade"] = course->currentGrade;
+        j["Courses"][course->courseName]["Letter Ranges"][0] = course->letterRange[0];
+        j["Courses"][course->courseName]["Letter Ranges"][1] = course->letterRange[1];
+        j["Courses"][course->courseName]["Letter Ranges"][2] = course->letterRange[2];
+        j["Courses"][course->courseName]["Letter Ranges"][3] = course->letterRange[3];
+
         for (Category* category : course->categories) {
-            // save categories
+            j["Courses"][course->courseName]["Categories"][category->name]["Category Value"] = category->value;
+
             for (Assignment* assignment : category->assignments) {
-                // save assignments
+                j["Courses"][course->courseName]["Categories"][category->name]["Assignments"][assignment->assignmentName]["Point Value"] = assignment->points; // points
+
+                j["Courses"][course->courseName]["Categories"][category->name]["Assignments"][assignment->assignmentName]["Due Date"][0] = assignment->dueDate[0]; // year
+                j["Courses"][course->courseName]["Categories"][category->name]["Assignments"][assignment->assignmentName]["Due Date"][1] = assignment->dueDate[1]; // month
+                j["Courses"][course->courseName]["Categories"][category->name]["Assignments"][assignment->assignmentName]["Due Date"][2] = assignment->dueDate[2]; // day
+
+                j["Courses"][course->courseName]["Categories"][category->name]["Assignments"][assignment->assignmentName]["Is Complete?"] = assignment->isComplete; // bool on whether the assignment is complete or not
             }
         }
     }
 
+    // Create the file variable for writing using the file stored in "data" repository
+    ofstream inData("data.json");
+
+    if (!inData.is_open()) {
+        std::cout << "Failed to open file.\n";
+        return;
+    }
+
+    // Save json object data to the file
+    inData << j.dump(4);
+
     // Close file when we're done with it
     inData.close();
 }
-
+#include <windows.h>
+// load function
 void AssignmentQueue::load()
 {
     // Create the file variable for reading using the file stored in "data" repository
-    ifstream outData("data/data.json");
+    ifstream outData("data.json");
 
-    for (Course* course : courses) {
-        // process courses
-        for (Category* category : course->categories) {
-            // process categories
-            for (Assignment* assignment : category->assignments) {
-                // process assignments
+    if (!outData.is_open()) {
+        std::cout << "Failed to open file.\n";
+        return;
+    }
+
+    // Create the json object
+    json j;
+
+    // Load data from file into the json object
+    outData >> j;
+
+    /*try {
+    }
+    catch (const json::parse_error& error) {
+        std::cout << "Failed to load saved data: " << error.what() << '\n';
+        outData.close();
+        return;
+    }
+    if (!j.contains("Courses")) {
+        outData.close();
+        return;
+    }*/
+
+    for (auto& courseItem : j["Courses"].items()) {
+        string courseName = courseItem.key();
+        auto& courseData = courseItem.value();
+
+        // Create and set values for current course
+        Course* course = new Course(courseName, courseData["Grade"]);
+        course->letterRange[0] = courseData["Letter Ranges"][0].get<double>();
+        course->letterRange[1] = courseData["Letter Ranges"][1].get<double>();
+        course->letterRange[2] = courseData["Letter Ranges"][2].get<double>();
+        course->letterRange[3] = courseData["Letter Ranges"][3].get<double>();
+
+        for (auto& categoryItem : courseData["Categories"].items()) {
+            string categoryName = categoryItem.key();
+            auto& categoryData = categoryItem.value();
+
+            // Create and set values for current category
+            Category* category = new Category(categoryName, course, categoryData["Category Value"]);
+
+            for (auto& assignmentItem : categoryData["Assignments"].items()) {
+                string assignmentName = assignmentItem.key();
+                auto& assignmentData = assignmentItem.value();
+
+                int arr_for_dueDate[3];
+
+                arr_for_dueDate[0] = assignmentData["Due Date"][0].get<int>(); // year
+                arr_for_dueDate[1] = assignmentData["Due Date"][1].get<int>(); // month
+                arr_for_dueDate[2] = assignmentData["Due Date"][2].get<int>(); // day
+
+                // Create and set values for current assignment
+                Assignment* assignment = new Assignment(assignmentName, category, assignmentData["Point Value"], arr_for_dueDate);
+                assignment->isComplete = assignmentData["Is Complete?"].get<bool>();
+
+                // Add created assignment to assignments vector in corresponding category
+                category->assignments.push_back(assignment);
             }
+            // Add created category to categories vector in corresponding course
+            course->categories.push_back(category);
         }
+        // Add created course to vector of courses
+        courses.push_back(course);
     }
 
     // Close file when we're done with it
