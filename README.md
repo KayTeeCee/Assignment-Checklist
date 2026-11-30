@@ -11,6 +11,18 @@ Each course stores the data required to prioritize its assignments, such as the 
 
 
 ## Use
+### Installation and Execution
+Install the latest version of CMake, along with a CMake-generator of your choice that is compatible with your os.
+Open the project directory in a command line terminal, or IDE of choice with CMake integration.
+Either use your IDE's CMake build and run options, or build the project in your terminal with:
+
+```
+cmake -S . -B build
+cmake --build build
+```
+
+run using `./build/AssignmentChecklist` in the terminal or select the executable in a file explorer and run using your terminal
+
 ### Adding Courses
 To use the assignment tracker, we first need to add our courses and set their parameters
 

@@ -68,3 +68,8 @@ Testing/
 .cache/
 
 .vs/
+
+# ignore files in data/ except for README
+data/
+!data/README.txt
+
