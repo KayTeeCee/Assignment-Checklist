@@ -36,15 +36,12 @@ int dayTotal(int date[3]) {
     return total;
 }
 
-int Assignment::nearestThreshold(){
-    //double grade = category->course->currentGrade;
-}
+
 
 void Assignment::updatePriority(int currentDate[3]) {
     int daysToDue = dayTotal(dueDate) - dayTotal(currentDate);
     priority = (100 - daysToDue) * DUE_DATE_MULT;
-    priority += ((points * category->value) / 100) * SCORE_MULT;
-    priority += 1 ;
+    //priority += ((points * category->value) / 100) * SCORE_MULT;
 }
 
 bool operator< (Assignment& lhs, Assignment& rhs) {

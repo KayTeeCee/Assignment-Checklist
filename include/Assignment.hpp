@@ -3,6 +3,9 @@
 
 #include <iostream>
 
+#define DUE_DATE_MULT 10
+#define SCORE_MULT 5
+
 struct Category;
 
 using std::string;

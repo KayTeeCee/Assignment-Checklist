@@ -76,9 +76,10 @@ void AssignmentQueue::removeCategory(Course* course, const string &categoryName)
         pList.push_back(popNext());
     }
 
-    for(int i = 0; i < pList.size(); i++){
-        if(pList.at(i)->category == )
-    }
+    //remove items with matching category
+    // for(int i = 0; i < pList.size(); i++){
+    //     if(pList.at(i)->category == )
+    // }
 
     //put remaining assignments back on queue
     while(!pList.empty()){
@@ -152,7 +153,7 @@ void AssignmentQueue::addAssignment(string inputCourse, string inputCategory, st
             // Find correct category
             for (Category* category : course->categories) {
                 if (category->name == inputCategory) {
-                    Assignment* newAssign = new Assignment(inputAssignment, category, points, dateArray);
+                    Assignment* newAssign = new Assignment(inputAssignment, category, points, dateArray, currentDate);
                     category->assignments.push_back(newAssign);
                     queue.push(newAssign);
                     return;
@@ -184,7 +185,7 @@ vector<Assignment*> AssignmentQueue::sortedAssignments() const {
 bool AssignmentQueue::updateAssignment(Assignment*& oldItem, const Assignment*& updatedItem)
 {
     if (oldItem == nullptr) return false;
-    oldItem->updatePriority();
+    oldItem->updatePriority(currentDate);
 
     // Rebuild queue so priority order updates
     priority_queue<Assignment*> newQueue;
