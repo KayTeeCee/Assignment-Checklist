@@ -9,6 +9,7 @@ using std::string;
 using std::vector;
 using std::cin;
 using std::cout;
+using std::endl;
 
 string getNonEmptyLine(const string& prompt) {
     string line;
@@ -78,7 +79,7 @@ Category* UI::chooseCategory(Course* c) {
 
 void UI::viewPriorityList() const {
     vector<Assignment*> list = queue.sortedAssignments();
-    if (list.empty()) {              // ^ Change based on new names for structs
+    if (list.empty()) {
         cout << "Nothing to do.\n";
         return;
     }
@@ -86,16 +87,49 @@ void UI::viewPriorityList() const {
     int index = 1;
     for (const auto& item : list) {
         cout << index++ << ". " << item->assignmentName << " (" << item->category->course->courseName << ", " << item->category->name << ")\n";
-        cout << "   Priority: " << item->priority << "\n";                // ^ Change based on new names for structs
+        cout << "   Priority: " << item->priority << "\n";
     }
 }
 
 // Menu ∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨∨
 // Run Program
 void UI::run() {
-    queue.load();
+    string ans;
+    // Ask to print JSON file
+    do {
+        ans = getNonEmptyLine("Would you like to see data in save file? (y/n): ");
+        cout << endl;
+
+        if (ans == "y") { queue.printJSON(); break; }
+        else if (ans == "n") {break;}
+
+        cout << "Invalid, please enter 'y' or 'n'.\n";
+    } while (ans != "y" && ans != "n");
+    // Ask to load JSON file
+    do {
+        ans = getNonEmptyLine("Would you like to load data from save file? (y/n): ");
+        cout << endl;
+
+        if (ans == "y") { queue.load(); break; }
+        else if (ans == "n") { break; }
+
+        cout << "Invalid, please enter 'y' or 'n'.\n";
+    } while (ans != "y" && ans != "n");
+
     doMenu();
-    queue.save();
+
+    // Ask to save file
+    do {
+        ans = getNonEmptyLine("Would you like to save your data to the save file? (y/n): ");
+        cout << endl;
+
+        if (ans == "y") { queue.save(); break; }
+        else if (ans == "n") { break; }
+
+        cout << "Invalid, please enter 'y' or 'n'.\n";
+    } while (ans != "y" && ans != "n");
+
+    cout << "Quit the Program" << endl;
 }
 // Show Main Menu
 void UI::showMenu() const {
@@ -478,7 +512,7 @@ void UI::addAssignment() {
     int month = (int)getNumberInRange("Due month (1-12): ", 1, 12);
     int maxDay = getMaxDaysInMonth(year, month);
     int day = (int)getNumberInRange("Due day (1-" + std::to_string(maxDay) + "): ", 1, maxDay);
-    queue.addAssignment(c->courseName, names[pick - 1], name, points, year, month, day); // Change based on new names for structs
+    queue.addAssignment(c->courseName, names[pick - 1], name, points, year, month, day);
     cout << " Added " << name << ".\n";
 }
 
@@ -583,22 +617,20 @@ void UI::viewAssignments() const {
 // Mark Assignment as Done
 void UI::markAssignmentDone() {
     vector<Assignment*> list = queue.sortedAssignments();
-    if (list.empty()) {                  // ^ Change based on new names for structs   
+    if (list.empty()) {
         cout << "Nothing to mark done.\n";
         return;
     }
 
     for (size_t i = 0; i < list.size(); i++) {
         cout << i + 1 << ". " << list[i]->assignmentName << " (" << list[i]->category->course->courseName << ", " << list[i]->category->name << ")\n";
-    }                                                                        // ^ Change based on new names for structs
+    }
     cout << "\n";
 
     int pick = (int)getNumberInRange("Which one is done? ", 1, list.size());
     Assignment* chosen = list[pick - 1];
 
-    queue.markDone(chosen->category->course->courseName, chosen->category->name, chosen->assignmentName);    // <- Change based on new names for structs
-    // ^ Change based on new names for structs
+    queue.markDone(chosen->category->course->courseName, chosen->category->name, chosen->assignmentName);
     cout << "  Done: " << chosen->assignmentName << " (" << chosen->category->course->courseName << ")\n";
-    //  ^ Change based on new names for structs
 }
 // Assignment ∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧∧
