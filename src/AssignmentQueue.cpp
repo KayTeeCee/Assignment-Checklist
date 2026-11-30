@@ -28,13 +28,21 @@ void AssignmentQueue::addCourse(const string& inputName)
 bool AssignmentQueue::removeCourse(const string& courseName)
 {
     int i = findCourse(courseName);
-    while (i != -1) {
-        Course* del = courses.at(i);
-        courses.erase(courses.begin() + i);
-        delete del;
-        return true;
+
+    if (i == -1) {return false;}
+
+    Course* course = courses[i];
+
+    while (!course->categories.empty()) {
+        removeCategory(courseName, course->categories.back()->name);
     }
-    return false;
+
+    // Delete course from vector
+    courses.erase(courses.begin() + i);
+    // Delete course pointer
+    delete course;
+
+    return true;
 }
 
 int AssignmentQueue::findCourse(string name) {
@@ -54,6 +62,32 @@ bool AssignmentQueue::empty() const
 {
     if (queue.empty()) {
         return true;
+    }
+    return false;
+}
+
+bool AssignmentQueue::removeCategory(string courseName, string categoryName) {
+    for (Course* course : courses) {
+        if (course->courseName == courseName) {
+
+            for (size_t x = 0; x < course->categories.size(); x++){
+                Category* category = course->categories[x];
+                if (category->name == categoryName) {
+
+                    while (!category->assignments.empty()){
+                        Assignment* toDelete= category->assignments.back();
+
+                        // Delete assignment
+                        removeAssignment(courseName, categoryName, toDelete->assignmentName);
+                    }
+                    // Delete category from vector
+                    course->categories.erase(course->categories.begin() + x);
+                    // Delete category pointer
+                    delete category;
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }
