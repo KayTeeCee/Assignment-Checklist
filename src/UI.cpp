@@ -101,7 +101,7 @@ void UI::run() {
         cout << endl;
 
         if (ans == "y") { queue.printJSON(); break; }
-        else if (ans == "n") {break;}
+        else if (ans == "n") { break; }
 
         cout << "Invalid, please enter 'y' or 'n'.\n";
     } while (ans != "y" && ans != "n");
@@ -150,7 +150,7 @@ void UI::doMenu() {
         switch (choice) {
         case 1: doCourseOptions(); break;
         case 2: doAssignmentOptions(); break;
-        case 3: viewPriorityList(); break;
+        case 3: viewPriorityList(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
         case 0: break;
         }
     } while (choice != 0);
@@ -176,10 +176,10 @@ void UI::doCourseOptions() {
         choice = (int)getNumberInRange("Choose an option: ", 1, 5);
         cout << "\n";
         switch (choice) {
-        case 1: addCourse(); break;
-        case 2: deleteCourse(); break;
-        case 3: editCourse(); break;
-        case 4: viewCourses(); break;
+        case 1: addCourse(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 2: deleteCourse(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 3: editCourse(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 4: viewCourses(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
         case 5: break;
         }
         cout << "\n";
@@ -235,10 +235,10 @@ void UI::doCourseEditOptions(Course* c) {
         choice = (int)getNumberInRange("Choose an option: ", 1, 5);
         cout << "\n";
         switch (choice) {
-        case 1: editCourseName(c); break;
-        case 2: editCourseGrade(c); break;
-        case 3: editGradeRange(c); break;
-        case 4: categoryOptions(c); break;
+        case 1: editCourseName(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 2: editCourseGrade(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 3: editGradeRange(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 4: categoryOptions(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
         case 5: break; // Go back up one menu
         }
         std::cout << "\n";
@@ -305,10 +305,10 @@ void UI::doCategoryOptions(Course* c) {
         choice = (int)getNumberInRange("Choose an option: ", 1, 5);
         cout << "\n";
         switch (choice) {
-        case 1: addCategory(c); break;
-        case 2: removeCategory(c); break;
-        case 3: editCategory(c); break;
-        case 4: viewCategories(c); break;
+        case 1: addCategory(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 2: removeCategory(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 3: editCategory(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 4: viewCategories(c); cout << endl << "Press Enter to Continue..."; cin.get(); break;
         case 5: break;
         }
         cout << "\n";
@@ -343,7 +343,7 @@ void UI::addCategory(Course* c) {
 }
 // Remove Category
 void UI::removeCategory(Course* c) {
-    if (c->categories.size() == 1 && c->categories[0]->name == "Assignments") {
+    if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
         cout << "  No categories to remove.\n";
         return;
     }
@@ -356,12 +356,12 @@ void UI::removeCategory(Course* c) {
 
     int pick = (int)getNumberInRange("Pick a category to remove: ", 1, c->categories.size());
     string name = c->categories[pick - 1]->name;
-    c->removeCategory(name);
+    queue.removeCategory(c, name);
     cout << "  Removed " << name << ".\n";
 }
 // Edit Category
 void UI::editCategory(Course* c) {
-    if (c->categories.empty() || (c->categories.size() == 1 && c->categories[0]->name == "Assignments")) {
+    if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
         cout << "No categories to edit.\n";
         return;
     }
@@ -407,7 +407,7 @@ void UI::editCategory(Course* c) {
 }
 // View Categories
 void UI::viewCategories(Course* c) {
-    if (c->categories.empty() || (c->categories.size() == 1 && c->categories[0]->name == "Assignments")) {
+    if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
         cout << "No categories added yet.\n";
         return;
     }
@@ -437,16 +437,19 @@ void UI::viewCourses() const {
         first = false;
 
         cout << c->courseName << " (Current Grade: " << c->currentGrade << "%)\n";
+        cout << "   Grade Lower Bounds = ";
         for (int i = 0; i < 4; i++) {
-            cout << "  " << char('A' + i) << " starts at " << c->letterRange[i] << "%\n";
+            cout << char('A' + i) << ":" << c->letterRange[i] << "%, ";
         }
+        cout << endl;
 
-        if (c->categories.size() == 1 && c->categories[0]->name == "Assignments") {
-            cout << "  No categories added yet.\n";
+        if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
+            cout << "   No categories added yet.\n";
         }
         else {
+            cout << "   {Categories}" << endl;
             for (const Category* cat : c->categories) {
-                cout << "  " << cat->name << ": " << cat->value << "%\n";
+                cout << "   " << cat->name << ": " << cat->value << "%\n";
             }
         }
     }
@@ -474,11 +477,11 @@ void UI::doAssignmentOptions() {
         cout << "\n";
 
         switch (choice) {
-        case 1: addAssignment(); break;
-        case 2: deleteAssignment(); break;
-        case 3: editAssignment(); break;
-        case 4: viewAssignments(); break;
-        case 5: markAssignmentDone(); break;
+        case 1: addAssignment(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 2: deleteAssignment(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 3: editAssignment(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 4: viewAssignments(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
+        case 5: markAssignmentDone(); cout << endl << "Press Enter to Continue..."; cin.get(); break;
         case 6: break;
         }
 
@@ -490,7 +493,7 @@ void UI::addAssignment() {
     Course* c = chooseCourse();
     if (c == nullptr) return;
 
-    if (c->categories.size() == 1 && c->categories[0]->name == "Assignments") {
+    if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
         cout << "  This course has no categories yet. Add one in course options.\n";
         return;
     }
@@ -593,25 +596,27 @@ void UI::viewAssignments() const {
         return;
     }
 
+    cout << "{Courses}" << endl;
     for (const Course* c : courses) {
-        cout << c->courseName << "\n";
+        cout << c->courseName << ":\n";
 
+        cout << "   {Categories}" << endl;
         for (const Category* cat : c->categories) {
-            cout << cat->name << ":\n";
+            cout << "   " << cat->name << ":\n";
 
             if (cat->assignments.empty()) {
-                cout << "No assignments yet.\n";
+                cout << "       No assignments yet.\n";
                 continue;
             }
 
+            cout << "       {Assignments}" << endl;
             for (const Assignment* a : cat->assignments) {
-                cout << a->assignmentName
+                cout << "       " << a->assignmentName
                     << " | " << a->points << " pts"
                     << " | due " << a->dueDate[1] << "/" << a->dueDate[2] << "/" << a->dueDate[0]
                     << (a->isComplete ? " | done" : " | not done") << "\n";
             }
         }
-        cout << "\n";
     }
 }
 // Mark Assignment as Done
