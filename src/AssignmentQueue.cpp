@@ -37,43 +37,22 @@ void AssignmentQueue::addCourse(const string& inputName)
 //delete a course, and all of its categories and assignments from memory
 bool AssignmentQueue::removeCourse(const string& courseName)
 {
-    int courseIndex = findCourse(courseName);
-    courses.erase(courses.begin() + courseIndex);
-    Course* course = courses.at(courseIndex);
-    vector<Assignment*> pList;
+    int i = findCourse(courseName);
 
-    //take all assignments off the queue, store in a list
-    while(!queue.empty()){
-        pList.push_back(popNext());
-    }
+    if (i == -1) {return false;}
 
-    //remove all assignments from list with given course, delete assignments from memory
-    for (int i = 0; i < pList.size(); i++){
-        Assignment* assignment = pList.at(i);
-        if(assignment->category->course == course){
-            Assignment* del = assignment;
-            pList.erase(pList.begin() + i);
-            delete del;
-            i--;
-        }
+    Course* course = courses[i];
+
+    while (!course->categories.empty()) {
+        removeCategory(courseName, course->categories.back()->name);
     }
 
-    //put remaining assignments back on queue
-    while(!pList.empty()){
-        queue.push(pList.at(0));
-        pList.erase(pList.begin());
-    }
-    int i = 0;
-    //delete categories in course
-    while(!course->categories.empty()){
-        Category* category = course->categories.at(0);
-        course->categories.erase(course->categories.begin());
-        delete category;
-    }
+    // Delete course from vector
+    courses.erase(courses.begin() + i);
+    // Delete course pointer
     delete course;
 
-    
-    return false;
+    return true;
 }
 
 void AssignmentQueue::removeCategory(Course* course, const string &categoryName){
@@ -116,6 +95,32 @@ bool AssignmentQueue::empty() const
 {
     if (queue.empty()) {
         return true;
+    }
+    return false;
+}
+
+bool AssignmentQueue::removeCategory(string courseName, string categoryName) {
+    for (Course* course : courses) {
+        if (course->courseName == courseName) {
+
+            for (size_t x = 0; x < course->categories.size(); x++){
+                Category* category = course->categories[x];
+                if (category->name == categoryName) {
+
+                    while (!category->assignments.empty()){
+                        Assignment* toDelete= category->assignments.back();
+
+                        // Delete assignment
+                        removeAssignment(courseName, categoryName, toDelete->assignmentName);
+                    }
+                    // Delete category from vector
+                    course->categories.erase(course->categories.begin() + x);
+                    // Delete category pointer
+                    delete category;
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }

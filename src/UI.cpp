@@ -443,7 +443,7 @@ void UI::viewCourses() const {
         }
         cout << endl;
 
-        if (c->categories.empty() || (c->categories.size() == 1 && (c->categories[0]->name == "Assignments" || c->categories[0]->name == "default"))) {
+        if (c->categories.size() == 1 && c->categories[0]->name == "Assignments") {
             cout << "   No categories added yet.\n";
         }
         else {

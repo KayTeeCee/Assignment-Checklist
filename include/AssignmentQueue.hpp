@@ -34,6 +34,8 @@ public:
     void addAssignment(string inputCourse, string inputCategory, string inputAssignment, double points, int dueYear, int dueMonth, int dueDay);
     bool updateAssignment(Assignment*& oldItem, const Assignment*& updatedItem);
     bool empty() const;
+    bool removeCategory(string courseName, string categoryName);
+
     Assignment* popNext();
 
     
