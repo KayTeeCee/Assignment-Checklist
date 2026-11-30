@@ -19,13 +19,6 @@ struct Category {
     Category(string inputName, Course* inputCourse, double inputValue) : name(inputName), course(inputCourse), value(inputValue) {
         assignments = std::vector<Assignment*>();
     }
-    ~Category(){
-        //delete all assignments
-        while(!assignments.empty()){
-            Assignment* cur = assignments.back();
-            assignments.pop_back();
-            delete cur;
-        }
-    }
+    
 };
 #endif

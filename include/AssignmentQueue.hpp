@@ -23,7 +23,7 @@ public:
     void setCourseGrade(const string& name, double grade);
     void setCourseLetterGrade(const string& name, char letter, int newLowerBound);
     char getCourseLetterGrade(const string& name);
-    void deleteCourse(const string& name);
+    void removeCategory(Course* course, const string& category);
     void addOrEditCategory(const string& course, const string& category, double value);
 
     

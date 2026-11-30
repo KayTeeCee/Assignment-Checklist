@@ -17,16 +17,68 @@ void AssignmentQueue::addCourse(const string& inputName)
     courses.push_back(new Course(inputName));
 }
 
+//delete a course, and all of its categories and assignments from memory
 bool AssignmentQueue::removeCourse(const string& courseName)
 {
-    int i = findCourse(courseName);
-    while (i != -1) {
-        Course* del = courses.at(i);
-        courses.erase(courses.begin() + i);
-        delete del;
-        return true;
+    int courseIndex = findCourse(courseName);
+    courses.erase(courses.begin() + courseIndex);
+    Course* course = courses.at(courseIndex);
+    vector<Assignment*> pList;
+
+    //take all assignments off the queue, store in a list
+    while(!queue.empty()){
+        pList.push_back(popNext());
     }
+
+    //remove all assignments from list with given course, delete assignments from memory
+    for (int i = 0; i < pList.size(); i++){
+        Assignment* assignment = pList.at(i);
+        if(assignment->category->course == course){
+            Assignment* del = assignment;
+            pList.erase(pList.begin() + i);
+            delete del;
+            i--;
+        }
+    }
+
+    //put remaining assignments back on queue
+    while(!pList.empty()){
+        queue.push(pList.at(0));
+        pList.erase(pList.begin());
+    }
+    int i = 0;
+    //delete categories in course
+    while(!course->categories.empty()){
+        Category* category = course->categories.at(0);
+        course->categories.erase(course->categories.begin());
+        delete category;
+    }
+    delete course;
+
+    
     return false;
+}
+
+void AssignmentQueue::removeCategory(Course* course, const string &categoryName){
+    vector<Assignment*> pList;
+    int categoryIndex = course->findCategory(categoryName);
+    Category* category = course->categories.at(categoryIndex);
+    
+    //take all assignments off the queue, store in a list
+    while(!queue.empty()){
+        pList.push_back(popNext());
+    }
+
+    for(int i = 0; i < pList.size(); i++){
+        if(pList.at(i)->category == )
+    }
+
+    //put remaining assignments back on queue
+    while(!pList.empty()){
+        queue.push(pList.at(0));
+        pList.erase(pList.begin());
+    }
+
 }
 
 int AssignmentQueue::findCourse(string name) {
