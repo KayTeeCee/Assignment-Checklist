@@ -13,6 +13,7 @@ class AssignmentQueue {
 private:
     vector<Course*> courses;
     priority_queue<Assignment*> queue;
+    int currentDate[3];
 
 public:
     AssignmentQueue();

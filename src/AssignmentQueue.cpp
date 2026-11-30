@@ -2,12 +2,19 @@
 #include <fstream>
 #include "Assignment.hpp"
 #include <algorithm>
+#include <chrono>
 using std::ofstream;
 using std::ifstream;
 
 AssignmentQueue::AssignmentQueue() {
     courses = vector<Course*>();
     queue = priority_queue<Assignment*>();
+    auto now = std::chrono::zoned_time{std::chrono::current_zone(), std::chrono::system_clock::now()};
+    auto today = std::chrono::year_month_day{std::chrono::floor<std::chrono::days>(now.get_local_time())};
+    int date[3] = {0,0,0};
+    currentDate[0] = static_cast<int>(today.year());
+    currentDate[1] = static_cast<unsigned>(today.month());
+    currentDate[2] = static_cast<unsigned>(today.day());
 }
 
 void AssignmentQueue::addCourse(const string& inputName)

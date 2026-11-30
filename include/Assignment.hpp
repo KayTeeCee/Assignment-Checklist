@@ -2,7 +2,6 @@
 #define ASSIGNMENT
 
 #include <iostream>
-#include <chrono>
 
 struct Category;
 
@@ -18,10 +17,10 @@ struct Assignment {
     bool isComplete;
 
 	// Constructor
-    Assignment(string name, Category *category, double points, int dueDate[3]);
+    Assignment(string name, Category *category, double points, int dueDate[3], int currentDate[3]);
 
 	// Calculate priority based on due date, course grade, and assignment value, using custom equation
-    void updatePriority();
+    void updatePriority(int currentDate[3]);
 
     
 
